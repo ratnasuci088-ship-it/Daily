@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailyAbout5Kerangka - Update Kegiatan Harian Kalian</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#f3f4f6;
+}
+
+header{
+    background:linear-gradient(135deg,#7c3aed,#4f46e5);
+    color:white;
+    padding:20px;
+    text-align:center;
+    box-shadow:0 4px 10px rgba(0,0,0,.2);
+}
+
+.container{
+    width:90%;
+    max-width:700px;
+    margin:20px auto;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    margin-bottom:20px;
+    box-shadow:0 3px 10px rgba(0,0,0,.1);
+}
+
+textarea{
+    width:100%;
+    height:100px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:10px;
+    resize:none;
+}
+
+input[type=file]{
+    margin-top:10px;
+}
+
+button{
+    background:#7c3aed;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button:hover{
+    background:#6d28d9;
+}
+
+.post{
+    background:white;
+    padding:15px;
+    border-radius:15px;
+    margin-bottom:20px;
+    box-shadow:0 3px 10px rgba(0,0,0,.1);
+}
+
+.post img{
+    width:100%;
+    border-radius:10px;
+    margin-top:10px;
+}
+
+.info{
+    color:gray;
+    font-size:13px;
+    margin-top:5px;
+}
+
+.actions{
+    margin-top:10px;
+}
+
+.actions button{
+    margin-right:10px;
+}
+
+h2{
+    color:#4f46e5;
+    margin-bottom:10px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>📱 DailyAbout5Kerangka</h1>
+    <p>Bagikan aktivitas harianmu disini sekarang</p>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Buat Postingan</h2>
+
+        <textarea id="caption" placeholder="Apa kegiatanmu hari ini?"></textarea>
+
+        <input type="file" id="foto" accept="image/*">
+
+        <br>
+
+        <button onclick="buatPostingan()">Posting</button>
+    </div>
+
+    <div id="feed"></div>
+
+</div>
+
+<script>
+
+let postingan = JSON.parse(localStorage.getItem("postingan")) || [];
+
+tampilkanPostingan();
+
+function buatPostingan(){
+
+    let caption = document.getElementById("caption").value;
+    let file = document.getElementById("foto").files[0];
+
+    if(caption === ""){
+        alert("Tulis kegiatan terlebih dahulu!");
+        return;
+    }
+
+    let reader = new FileReader();
+
+    if(file){
+
+        reader.onload = function(e){
+
+            let data = {
+                caption: caption,
+                gambar: e.target.result,
+                likes: 0,
+                tanggal: new Date().toLocaleString()
+            };
+
+            postingan.unshift(data);
+
+            localStorage.setItem(
+                "postingan",
+                JSON.stringify(postingan)
+            );
+
+            document.getElementById("caption").value="";
+            document.getElementById("foto").value="";
+
+            tampilkanPostingan();
+        }
+
+        reader.readAsDataURL(file);
+
+    }else{
+
+        let data = {
+            caption: caption,
+            gambar: "",
+            likes: 0,
+            tanggal: new Date().toLocaleString()
+        };
+
+        postingan.unshift(data);
+
+        localStorage.setItem(
+            "postingan",
+            JSON.stringify(postingan)
+        );
+
+        document.getElementById("caption").value="";
+
+        tampilkanPostingan();
+    }
+}
+
+function tampilkanPostingan(){
+
+    let feed = document.getElementById("feed");
+
+    feed.innerHTML="";
+
+    postingan.forEach((post,index)=>{
+
+        feed.innerHTML += `
+        <div class="post">
+
+            <h3>👤 Pengguna</h3>
+
+            <div class="info">
+                ${post.tanggal}
+            </div>
+
+            <p style="margin-top:10px;">
+                ${post.caption}
+            </p>
+
+            ${
+                post.gambar
+                ?
+                `<img src="${post.gambar}">`
+                :
+                ``
+            }
+
+            <div class="actions">
+
+                <button onclick="likePost(${index})">
+                    ❤️ ${post.likes}
+                </button>
+
+                <button onclick="hapusPost(${index})">
+                    🗑 Hapus
+                </button>
+
+            </div>
+
+        </div>
+        `;
+    });
+}
+
+function likePost(index){
+
+    postingan[index].likes++;
+
+    localStorage.setItem(
+        "postingan",
+        JSON.stringify(postingan)
+    );
+
+    tampilkanPostingan();
+}
+
+function hapusPost(index){
+
+    if(confirm("Hapus postingan?")){
+
+        postingan.splice(index,1);
+
+        localStorage.setItem(
+            "postingan",
+            JSON.stringify(postingan)
+        );
+
+        tampilkanPostingan();
+    }
+}
+
+</script>
+
+</body>
+</html>
